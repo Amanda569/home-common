@@ -2800,7 +2800,8 @@ function createSupabaseSyncClient(supabaseUrl, supabaseAnonKey, householdId) {
       const response = await fetch(`${baseUrl}/rest/v1/household_inventory?select=payload,household_id&household_id=eq.${encodeURIComponent(tenantId)}&limit=1`, { headers });
       if (!response.ok) throw new Error(`读取失败 ${response.status}`);
       const rows = await response.json();
-      if (rows[0]?.household_id !== tenantId) throw new Error("云端租户校验失败，已停止读取");
+      if (!rows[0]) return null;
+      if (rows[0].household_id !== tenantId) throw new Error("云端租户校验失败，已停止读取");
       return rows[0]?.payload || null;
     },
     async save(payload) {
